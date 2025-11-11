@@ -1,0 +1,12 @@
+Library,Version,File Location,Primary Usage,Known CVEs,CVSS Score,Severity,Recommended Version,Update Priority,Notes
+Parsedown,1.7.4,bl-kernel/parsedown.class.php,Markdown parsing for page content,"CVE-2021-39165, CVE-2022-39246, CVE-2022-39247, CVE-2024-48301",7.5,CRITICAL,1.7.5+,URGENT,"Multiple XSS vulnerabilities, directly exploitable, used without safe mode"
+TinyMCE,5.10.5,bl-plugins/tinymce/tinymce/,WYSIWYG editor for admin content,"CVE-2022-23494, CVE-2023-38545, CVE-2023-45819, CVE-2023-48702",6.1,HIGH,6.8.0+,HIGH,"Multiple XSS issues, valid_elements: '*[*]' allows all HTML, admin-only access"
+EasyMDE,2.18.0,bl-plugins/easymde/js/,Markdown editor for admin,"CVE-2023-37895, CVE-2023-37904 (via CodeMirror)",6.1,HIGH,2.19.0+,HIGH,"Bundled CodeMirror has XSS vulnerabilities, admin-only access"
+jQuery,3.7.0,bl-kernel/js/jquery.min.js,DOM manipulation and AJAX,None known,N/A,LOW,3.7.1+,LOW,"Current version acceptable, no critical vulnerabilities"
+Bootstrap,4.6.2,"bl-kernel/js/bootstrap.bundle.min.js, bl-kernel/css/bootstrap.min.css",CSS/JS framework,"CVE-2024-6531, CVE-2024-6484",6.1,MEDIUM,5.3.3+,MEDIUM,"End-of-life version, XSS in tooltip/dropdown, breaking changes for v5 migration"
+Select2,4.0.13,bl-kernel/js/select2.full.min.js,Enhanced select boxes for admin,None known,N/A,LOW,4.1.0-rc.0,LOW,"Stable but dated, no critical vulnerabilities"
+Bootstrap Icons,Unknown (hash: 8bd4575a...),bl-kernel/vendors/bootstrap-icons/,Icon font library,None,N/A,LOW,Latest,LOW,"Static asset library, minimal security surface"
+Line Awesome,Unknown,bl-kernel/css/line-awesome/,Icon font library,None,N/A,LOW,Latest,LOW,"Static asset library, minimal security surface"
+jQuery DateTimePicker,Unknown,bl-kernel/js/jquery.datetimepicker.full.min.js,Date/time picker for admin forms,Unknown,N/A,MEDIUM,Unknown,MEDIUM,"Unversioned minified file, unable to track vulnerabilities"
+jQuery Sortable,Unknown,bl-kernel/js/jquery.sortable.min.js,Drag-and-drop sorting,Unknown,N/A,MEDIUM,Unknown,MEDIUM,"Unversioned minified file, unable to track vulnerabilities"
+jstz,Unknown (likely 1.0.x),bl-kernel/js/jstz.min.js,Timezone detection,None known,N/A,LOW,Consider Intl.DateTimeFormat,LOW,"Library appears abandoned (last update 2013), consider modern alternatives"
