@@ -1,0 +1,10 @@
+# Bludit CMS - Security Protection
+# Deny direct access to sensitive directories
+
+Order deny,allow
+Deny from all
+
+# Allow access to uploads directory only
+<FilesMatch "^(uploads/)">
+    Allow from all
+</FilesMatch>

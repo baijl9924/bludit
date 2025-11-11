@@ -2,6 +2,8 @@
 dbgenerator.php
 bl-content/*
 !bl-content/.keep
+!bl-content/.htaccess
+!bl-content/**/.htaccess
 bl-content-migrator
 bl-plugins/timemachine
 bl-plugins/timemachine-x
