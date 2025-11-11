@@ -307,10 +307,10 @@ function changePluginsPosition($pluginClassList)
 }
 
 /*
-	Create a new page
+    Create a new page
 
-	The array $args support all the keys from variable $dbFields of the class pages.class.php
-	If you don't pass all the keys, the default values are used, the default values are from $dbFields in the class pages.class.php
+    The array $args support all the keys from variable $dbFields of the class pages.class.php
+    If you don't pass all the keys, the default values are used, the default values are from $dbFields in the class pages.class.php
 */
 function createPage($args)
 {
@@ -860,35 +860,68 @@ function getTag($key)
 // Activate a theme
 function activateTheme($themeDirectory)
 {
-  global $site;
-  global $syslog;
-  global $L, $language;
+    global $site;
+    global $syslog;
+    global $L, $language;
 
-  if (Sanitize::pathFile(PATH_THEMES . $themeDirectory)) {
+    // SECURITY FIX: Sanitize theme directory name to prevent path traversal
+    $themeDirectory = str_replace(array('/', '\\', '..'), '', $themeDirectory);
 
-    // Disable current theme
-    $currentTheme = $site->theme();
-    deactivatePlugin($currentTheme);
-
-    // Install new theme
-    if (Filesystem::fileExists(PATH_THEMES . $themeDirectory . DS . 'install.php')) {
-      include_once(PATH_THEMES . $themeDirectory . DS . 'install.php');
+    if (empty($themeDirectory)) {
+        Alert::set($L->g('Invalid theme directory'));
+        return false;
     }
 
-    // Install theme's plugin
-    activatePlugin($themeDirectory);
+    $themePath = PATH_THEMES . $themeDirectory;
 
-    $site->set(array('theme' => $themeDirectory));
+    // SECURITY FIX: Verify the theme directory is within PATH_THEMES
+    $realThemePath = realpath($themePath);
+    $realThemesBase = realpath(PATH_THEMES);
 
-    $syslog->add(array(
-      'dictionaryKey' => 'new-theme-configured',
-      'notes' => $themeDirectory
-    ));
+    if ($realThemePath === false || $realThemesBase === false) {
+        Alert::set($L->g('Theme directory not found'));
+        return false;
+    }
 
-    Alert::set($L->g('The changes have been saved'));
-    return true;
-  }
-  return false;
+    if (strpos($realThemePath, $realThemesBase) !== 0) {
+        Alert::set($L->g('Invalid theme directory'));
+        return false;
+    }
+
+    if (!is_dir($realThemePath)) {
+        Alert::set($L->g('Theme directory not found'));
+        return false;
+    }
+
+    if (Sanitize::pathFile($themePath)) {
+
+        // Disable current theme
+        $currentTheme = $site->theme();
+        deactivatePlugin($currentTheme);
+
+        // Install new theme
+        $installFile = $themePath . DS . 'install.php';
+        if (Filesystem::fileExists($installFile)) {
+            // SECURITY FIX: Additional check that install.php is directly in theme directory
+            if (dirname($installFile) === $themePath) {
+                include_once($installFile);
+            }
+        }
+
+        // Install theme's plugin
+        activatePlugin($themeDirectory);
+
+        $site->set(array('theme' => $themeDirectory));
+
+        $syslog->add(array(
+            'dictionaryKey' => 'new-theme-configured',
+            'notes' => $themeDirectory
+        ));
+
+        Alert::set($L->g('The changes have been saved'));
+        return true;
+    }
+    return false;
 }
 
 function ajaxResponse($status = 0, $message = "", $data = array())
@@ -904,11 +937,11 @@ function ajaxResponse($status = 0, $message = "", $data = array())
 | generate the thumbnail,
 | and move the image to a proper place
 |
-| @file		string	Path and filename of the image
-| @imageDir	string	Path where the image is going to be stored
-| @thumbnailDir	string	Path where the thumbnail is going to be stored, if you don't set the variable is not going to create the thumbnail
+| @file        string    Path and filename of the image
+| @imageDir    string    Path where the image is going to be stored
+| @thumbnailDir    string    Path where the thumbnail is going to be stored, if you don't set the variable is not going to create the thumbnail
 |
-| @return	string/boolean	Path and filename of the new image or FALSE if there were some error
+| @return    string/boolean    Path and filename of the new image or FALSE if there were some error
 */
 function transformImage($file, $imageDir, $thumbnailDir = false)
 {
@@ -946,15 +979,43 @@ function transformImage($file, $imageDir, $thumbnailDir = false)
 
 function downloadRestrictedFile($file)
 {
-  if (is_file($file)) {
+    // SECURITY FIX: Validate file path to prevent directory traversal
+    $realFile = realpath($file);
+
+    if ($realFile === false || !is_file($realFile)) {
+        Log::set('Invalid file requested for download: ' . $file, LOG_TYPE_ERROR);
+        return false;
+    }
+
+    // SECURITY FIX: Whitelist allowed directories for downloads
+    $allowedPaths = array(
+        PATH_CONTENT . 'backups',
+        PATH_CONTENT . 'exports',
+        PATH_WORKSPACES
+    );
+
+    $allowed = false;
+    foreach ($allowedPaths as $basePath) {
+        $realBase = realpath($basePath);
+        if ($realBase !== false && strpos($realFile, $realBase) === 0) {
+            $allowed = true;
+            break;
+        }
+    }
+
+    if (!$allowed) {
+        Log::set('Unauthorized file download attempt: ' . $file, LOG_TYPE_ERROR);
+        return false;
+    }
+
+    // Safe to serve the file
     header('Content-Description: File Transfer');
     header('Content-Type: application/octet-stream');
-    header('Content-Disposition: attachment; filename="' . basename($file) . '"');
+    header('Content-Disposition: attachment; filename="' . basename($realFile) . '"');
     header('Expires: 0');
     header('Cache-Control: must-revalidate');
     header('Pragma: public');
-    header('Content-Length: ' . filesize($file));
-    readfile($file);
+    header('Content-Length: ' . filesize($realFile));
+    readfile($realFile);
     exit(0);
-  }
 }
